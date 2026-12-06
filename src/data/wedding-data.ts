@@ -14,7 +14,8 @@ export interface WeddingVenue {
   specialPrice: string;
   capacity: string;
   timing: string;
-  image: string;
+  image?: string;
+  images?: string[];
   features: string[];
   inclusions: string[];
   tarpaulinNote: string;
@@ -190,7 +191,15 @@ export const WEDDING_VENUES: WeddingVenue[] = [
     specialPrice: "₹2.75 Lakhs",
     capacity: "300–600 guests",
     timing: "5:00 PM – 11:00 PM",
-    image: "/images/wedding/royal-meadows.jpg",
+    images: [
+      "/images/wedding/royal-meadows-1.jpg",
+      "/images/wedding/royal-meadows-2.jpg",
+      "/images/wedding/royal-meadows-3.jpg",
+      "/images/wedding/royal-meadows-4.jpg",
+      "/images/wedding/royal-meadows-5.jpg",
+      "/images/wedding/royal-meadows-6.jpg",
+      "/images/wedding/royal-meadows-7.jpg",
+    ],
     features: [
       "Expansive Celebration Lawns",
       "Grand Stage & VIP Lounges",
@@ -226,7 +235,11 @@ export const WEDDING_VENUES: WeddingVenue[] = [
     specialPrice: "₹2.30 Lakhs",
     capacity: "100–250 guests",
     timing: "5:00 PM – 11:00 PM",
-    image: "https://res.cloudinary.com/cx2wca8r/image/upload/v1793184703/Golden-Hour_Poolside_Floral_Mandap.png",
+    images: [
+      "/images/wedding/pool-mandap-1.jpg",
+      "/images/wedding/pool-mandap-2.jpg",
+      "/images/wedding/pool-mandap-3.jpg",
+    ],
     features: [
       "Scenic Horizon Pool Backdrop",
       "Water-Mirror Floral Mandap",
@@ -260,7 +273,15 @@ export const WEDDING_VENUES: WeddingVenue[] = [
     specialPrice: "₹2.40 Lakhs",
     capacity: "100–250 guests",
     timing: "5:00 PM – 11:00 PM",
-    image: "https://res.cloudinary.com/cx2wca8r/image/upload/v1793188191/Mountain_Garden_Wedding_Stage_Decor.png",
+    images: [
+      "/images/wedding/signature-lawn-1.jpg",
+      "/images/wedding/signature-lawn-2.jpg",
+      "/images/wedding/signature-lawn-3.jpg",
+      "/images/wedding/signature-lawn-4.jpg",
+      "/images/wedding/signature-lawn-5.jpg",
+      "/images/wedding/signature-lawn-6.jpg",
+      "/images/wedding/signature-lawn-7.jpg",
+    ],
     features: [
       "Bespoke Mountain View Grounds",
       "Grand Stage & Dining Setup",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -8,36 +8,152 @@ import {
   Users,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   FileText,
   MessageCircle,
   ShieldAlert,
   Info,
-  UtensilsCrossed,
-  Bed,
   Sparkle,
   BadgeCheck,
-  Building,
-  ArrowRight,
-  Clock,
-  Calendar,
-  Layers,
-  ChevronRight,
 } from "lucide-react";
 import {
   WEDDING_PACKAGES_24H,
   WEDDING_PACKAGES_36H,
   WEDDING_VENUES,
-  FOOD_PACKAGES,
-  BUFFET_MENU_CHOICES,
-  ADDITIONAL_FOOD_MENU,
-  ACCOMMODATION_SCHEDULE,
   WEDDING_TERMS,
   DECORATION_LINKS,
   WeddingPackage,
-  BuffetCategory,
-  AdditionalMenuSection,
+  WeddingVenue,
 } from "@/data/wedding-data";
 import { RESORT_INFO } from "@/data/resort-data";
+
+function VenueImageBanner({ venue }: { venue: WeddingVenue }) {
+  const images =
+    venue.images && venue.images.length > 0
+      ? venue.images
+      : venue.image
+      ? [venue.image]
+      : [];
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (images.length <= 1 || isPaused) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % images.length);
+    }, 3200);
+    return () => clearInterval(timer);
+  }, [images.length, isPaused]);
+
+  if (images.length === 0) {
+    return (
+      <div className="p-4 sm:p-5 bg-[#F1E9DA]/60 border-b border-[#D8C6A8] space-y-2">
+        <span className="inline-block px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase bg-[#FBF8F1] text-[#C99A4A] border border-[#D8C6A8]">
+          Venue & Decor
+        </span>
+        <h4 className="font-serif text-lg sm:text-xl font-bold leading-tight text-[#3E2F24]">
+          {venue.name}
+        </h4>
+        <div className="flex items-center gap-2 text-[11px] text-[#6B5540] font-light">
+          <span>{venue.capacity}</span>
+          <span>•</span>
+          <span>{venue.timing}</span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="relative aspect-[16/10] w-full overflow-hidden group"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+    >
+      {/* Auto-Scrolling Image Track */}
+      <div
+        className="flex h-full w-full transition-transform duration-700 ease-in-out"
+        style={{ transform: `translateX(-${activeIndex * 100}%)` }}
+      >
+        {images.map((src, idx) => (
+          <div key={src} className="relative w-full h-full shrink-0">
+            <Image
+              src={src}
+              alt={`${venue.name} — view ${idx + 1}`}
+              fill
+              sizes="(max-width: 1024px) 100vw, 33vw"
+              className="object-cover object-center"
+            />
+          </div>
+        ))}
+      </div>
+
+      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none" />
+
+      {/* Top Badge & Carousel Indicators */}
+      <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
+        <span className="px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase bg-[#FBF8F1]/90 backdrop-blur-md text-[#3E2F24] border border-[#D8C6A8]">
+          Venue & Decor
+        </span>
+
+        {images.length > 1 && (
+          <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-black/40 backdrop-blur-sm pointer-events-auto">
+            {images.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setActiveIndex(idx)}
+                aria-label={`View ${venue.name} image ${idx + 1}`}
+                className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                  activeIndex === idx
+                    ? "w-4 bg-[#E5BF77]"
+                    : "w-1.5 bg-white/60 hover:bg-white/90"
+                }`}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Prev / Next Controls on Multi-Image Banners */}
+      {images.length > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={() =>
+              setActiveIndex((prev) => (prev - 1 + images.length) % images.length)
+            }
+            aria-label={`Previous ${venue.name} photo`}
+            className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/45 hover:bg-black/65 text-white flex items-center justify-center opacity-85 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveIndex((prev) => (prev + 1) % images.length)}
+            aria-label={`Next ${venue.name} photo`}
+            className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/45 hover:bg-black/65 text-white flex items-center justify-center opacity-85 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </>
+      )}
+
+      {/* Venue Title & Capacity Overlay */}
+      <div className="absolute bottom-2.5 left-3 right-3 text-white pointer-events-none">
+        <h4 className="font-serif text-lg sm:text-xl font-bold leading-tight">
+          {venue.name}
+        </h4>
+        <div className="flex items-center gap-2 text-[11px] text-white/90 font-light mt-0.5">
+          <span>{venue.capacity}</span>
+          <span>•</span>
+          <span>{venue.timing}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function InstagramIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
@@ -62,23 +178,11 @@ export default function WeddingPackages() {
   const [expandedPackage, setExpandedPackage] = useState<string | null>(null);
   const [expandedVenue, setExpandedVenue] = useState<string | null>(null);
 
-  // Food Section Sub-Tabs & Filters
-  const [foodSectionTab, setFoodSectionTab] = useState<"packages" | "buffet" | "addons">("packages");
-  const [foodTypeFilter, setFoodTypeFilter] = useState<"All" | "Veg" | "Non-Veg">("All");
-  const [expandedBuffetCategory, setExpandedBuffetCategory] = useState<string | null>(null);
-  const [expandedAddonCategory, setExpandedAddonCategory] = useState<string | null>(null);
-
-  // Accommodation & Terms toggles
-  const [showAccommodationDetails, setShowAccommodationDetails] = useState(false);
+  // Terms toggle
   const [showAllTerms, setShowAllTerms] = useState(false);
 
   const packagesToDisplay: WeddingPackage[] =
     selectedDuration === "24 Hours" ? WEDDING_PACKAGES_24H : WEDDING_PACKAGES_36H;
-
-  const filteredFoodPackages =
-    foodTypeFilter === "All"
-      ? FOOD_PACKAGES
-      : FOOD_PACKAGES.filter((p) => p.type === foodTypeFilter);
 
   const generateWhatsAppLink = (text: string) => {
     return `https://wa.me/${RESORT_INFO.whatsappRaw}?text=${encodeURIComponent(text)}`;
@@ -107,7 +211,8 @@ export default function WeddingPackages() {
           <p className="font-sans text-sm sm:text-base text-[#6B5540] leading-relaxed font-light">
             Celebrate your sacred vows amidst the enchanting mist of the Kondeshwar foothills. From
             intimate family ceremonies to grand 500-guest starlit receptions, explore our curated
-            all-inclusive packages, scenic venues, banquet menus, and guest lodging.
+            all-inclusive packages and scenic venues—with complete culinary menus and accommodation
+            details available in our Wedding Brochure PDF.
           </p>
 
           {/* Quick Section Jump Pills */}
@@ -125,16 +230,10 @@ export default function WeddingPackages() {
               Wedding Venues
             </a>
             <a
-              href="#pkg-banquets"
+              href="#pkg-brochure"
               className="px-3.5 py-1.5 rounded-full bg-[#FBF8F1] hover:bg-[#F1E9DA] border border-[#D8C6A8] text-[#3E2F24] font-medium transition-colors shadow-2xs"
             >
-              Food & Menus
-            </a>
-            <a
-              href="#pkg-lodging"
-              className="px-3.5 py-1.5 rounded-full bg-[#FBF8F1] hover:bg-[#F1E9DA] border border-[#D8C6A8] text-[#3E2F24] font-medium transition-colors shadow-2xs"
-            >
-              Accommodations
+              Menus & Accommodations (PDF)
             </a>
             <a
               href="#pkg-terms"
@@ -367,34 +466,7 @@ export default function WeddingPackages() {
                   className="rounded-2xl bg-[#FBF8F1] border border-[#D8C6A8] hover:border-[#C99A4A] overflow-hidden flex flex-col justify-between transition-all duration-300 shadow-2xs hover:shadow-md"
                 >
                   <div>
-                    {/* Venue Image Banner */}
-                    <div className="relative aspect-[16/10] w-full overflow-hidden">
-                      <Image
-                        src={venue.image}
-                        alt={venue.name}
-                        fill
-                        sizes="(max-width: 1024px) 100vw, 33vw"
-                        className="object-cover object-center transition-transform duration-500 hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent pointer-events-none" />
-
-                      <div className="absolute top-2.5 left-2.5">
-                        <span className="px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase bg-[#FBF8F1]/90 backdrop-blur-md text-[#3E2F24] border border-[#D8C6A8]">
-                          Venue & Decor
-                        </span>
-                      </div>
-
-                      <div className="absolute bottom-2.5 left-3 right-3 text-white">
-                        <h4 className="font-serif text-lg sm:text-xl font-bold leading-tight">
-                          {venue.name}
-                        </h4>
-                        <div className="flex items-center gap-2 text-[11px] text-white/90 font-light mt-0.5">
-                          <span>{venue.capacity}</span>
-                          <span>•</span>
-                          <span>{venue.timing}</span>
-                        </div>
-                      </div>
-                    </div>
+                    <VenueImageBanner venue={venue} />
 
                     {/* Venue Body */}
                     <div className="p-4 sm:p-5 space-y-3">
@@ -487,395 +559,39 @@ export default function WeddingPackages() {
         </div>
 
         {/* ------------------------------------------------------------- */}
-        {/* 3. FOOD PACKAGES & DETAILED MENUS (UNIFIED TABBED HUB)        */}
+        {/* 3. MENUS & ACCOMMODATION SCHEDULE (BROCHURE PDF REFERENCE)    */}
         {/* ------------------------------------------------------------- */}
-        <div id="pkg-banquets" className="space-y-6 pt-6 border-t border-[#D8C6A8] scroll-mt-24 sm:scroll-mt-28">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <span className="text-[11px] uppercase tracking-wider text-[#C99A4A] font-bold">
-              Banquets & Catering
-            </span>
-            <h3 className="font-serif text-2xl sm:text-3xl text-[#3E2F24] font-medium">
-              Wedding Menus & Culinary Packages
-            </h3>
-            <p className="font-sans text-xs sm:text-sm text-[#6B5540] font-light">
-              From gourmet wedding packages to 12 course-by-course buffet selections and live
-              specialty food counters.
-            </p>
-          </div>
-
-          {/* Unified Food Navigation Tabs */}
-          <div className="flex flex-wrap items-center justify-center gap-2 p-1.5 rounded-2xl bg-[#F1E9DA] border border-[#D8C6A8] max-w-xl mx-auto">
-            <button
-              type="button"
-              onClick={() => setFoodSectionTab("packages")}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                foodSectionTab === "packages"
-                  ? "bg-[#C99A4A] text-[#2F241C] shadow-sm font-bold"
-                  : "text-[#6B5540] hover:text-[#3E2F24]"
-              }`}
-            >
-              1. Food Packages
-            </button>
-            <button
-              type="button"
-              onClick={() => setFoodSectionTab("buffet")}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                foodSectionTab === "buffet"
-                  ? "bg-[#C99A4A] text-[#2F241C] shadow-sm font-bold"
-                  : "text-[#6B5540] hover:text-[#3E2F24]"
-              }`}
-            >
-              2. Buffet Menu Courses
-            </button>
-            <button
-              type="button"
-              onClick={() => setFoodSectionTab("addons")}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                foodSectionTab === "addons"
-                  ? "bg-[#C99A4A] text-[#2F241C] shadow-sm font-bold"
-                  : "text-[#6B5540] hover:text-[#3E2F24]"
-              }`}
-            >
-              3. Live Counters & Services
-            </button>
-          </div>
-
-          {/* TAB 1: Food Packages (Brochure Page 13) */}
-          {foodSectionTab === "packages" && (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2 }}
-              className="space-y-4"
-            >
-              {/* Type Filter */}
-              <div className="flex items-center justify-between pb-2">
-                <span className="text-xs text-[#6B5540]">
-                  Showing <strong>{filteredFoodPackages.length}</strong> dining tiers:
-                </span>
-                <div className="inline-flex p-1 rounded-full bg-[#F1E9DA] border border-[#D8C6A8]">
-                  {(["All", "Veg", "Non-Veg"] as const).map((filter) => (
-                    <button
-                      key={filter}
-                      type="button"
-                      onClick={() => setFoodTypeFilter(filter)}
-                      className={`px-3 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer ${
-                        foodTypeFilter === filter
-                          ? "bg-[#C99A4A] text-[#2F241C] font-bold shadow-2xs"
-                          : "text-[#6B5540] hover:text-[#3E2F24]"
-                      }`}
-                    >
-                      {filter === "All" ? "All" : filter === "Veg" ? "Pure Veg" : "Non-Veg"}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Package Grid (2x2 on mobile, 4-col on desktop) */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-                {filteredFoodPackages.map((pkg) => (
-                  <div
-                    key={`${pkg.name}-${pkg.type}`}
-                    className="p-3 sm:p-5 rounded-2xl bg-[#FBF8F1] border border-[#D8C6A8] hover:border-[#C99A4A] transition-all flex flex-col justify-between space-y-2.5 sm:space-y-3 shadow-2xs"
-                  >
-                    <div className="space-y-2 sm:space-y-2.5">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
-                        <span
-                          className={`self-start px-2 py-0.5 rounded-full text-[8px] sm:text-[9px] font-bold tracking-wider uppercase border ${
-                            pkg.type === "Veg"
-                              ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                              : "bg-red-50 text-red-800 border-red-200"
-                          }`}
-                        >
-                          {pkg.type}
-                        </span>
-                        <span className="font-serif text-base sm:text-xl font-bold text-[#3E2F24]">
-                          ₹{pkg.price}{" "}
-                          <span className="text-[10px] sm:text-[11px] font-sans text-[#6B5540] font-normal block sm:inline">
-                            / person
-                          </span>
-                        </span>
-                      </div>
-
-                      <h4 className="font-serif text-sm sm:text-base font-bold text-[#3E2F24] leading-tight">
-                        {pkg.name}
-                      </h4>
-
-                      <ul className="space-y-1 sm:space-y-1.5 pt-1.5 sm:pt-2 border-t border-[#D8C6A8]/50">
-                        {pkg.menuInclusions.map((item) => (
-                          <li
-                            key={item}
-                            className="flex items-start gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-[#6B5540] leading-tight"
-                          >
-                            <UtensilsCrossed className="w-3 h-3 text-[#C99A4A] shrink-0 mt-0.5" />
-                            <span className="break-words">{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="pt-2 sm:pt-2.5 border-t border-[#D8C6A8]/50 text-[9px] sm:text-[10px] text-[#A89887] font-light leading-snug">
-                      * Min. 35 guests. 18% GST extra.
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          )}
-
-          {/* TAB 2: Buffet Menu Courses (Brochure Page 14) */}
-          {foodSectionTab === "buffet" && (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2 }}
-              className="space-y-4"
-            >
-              <p className="text-center text-xs text-[#6B5540] font-light">
-                Click any course below to preview all chef-prepared dishes available in your custom banquet menu.
+        <div
+          id="pkg-brochure"
+          className="pt-6 border-t border-[#D8C6A8] scroll-mt-24 sm:scroll-mt-28"
+        >
+          <div className="max-w-4xl mx-auto p-5 sm:p-7 rounded-2xl bg-[#FBF8F1] border border-[#D8C6A8] shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div className="space-y-1.5">
+              <span className="text-[11px] uppercase tracking-wider text-[#C99A4A] font-bold block">
+                Menus & Guest Lodging
+              </span>
+              <h3 className="font-serif text-xl sm:text-2xl text-[#3E2F24] font-medium">
+                Wedding Menus, Culinary Packages & Accommodation Schedule
+              </h3>
+              <p className="font-sans text-xs sm:text-sm text-[#6B5540] font-light leading-relaxed">
+                Complete wedding menus, culinary packages, live counters, and the full
+                accommodation schedule are included in our Wedding Brochure PDF.
               </p>
-
-              {/* Menu Categories Grid (2x2 on mobile, 3-col on desktop) */}
-              <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
-                {BUFFET_MENU_CHOICES.map((cat: BuffetCategory) => {
-                  const isExpanded = expandedBuffetCategory === cat.category;
-
-                  return (
-                    <div
-                      key={cat.category}
-                      className="rounded-xl bg-[#FBF8F1] border border-[#D8C6A8] hover:border-[#C99A4A] transition-all overflow-hidden shadow-2xs"
-                    >
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setExpandedBuffetCategory(isExpanded ? null : cat.category)
-                        }
-                        className="w-full p-2.5 sm:p-3.5 flex items-center justify-between text-left cursor-pointer hover:bg-[#F7F3EA] transition-colors gap-1.5"
-                        aria-expanded={isExpanded}
-                      >
-                        <div className="min-w-0 pr-1">
-                          <h5 className="font-serif text-xs sm:text-sm font-bold text-[#3E2F24] leading-tight truncate">
-                            {cat.category}
-                          </h5>
-                          <span className="text-[9px] sm:text-[10px] text-[#6B5540] block mt-0.5">
-                            {cat.items.length} choices
-                          </span>
-                        </div>
-                        <motion.span
-                          animate={{ rotate: isExpanded ? 180 : 0 }}
-                          transition={{ duration: 0.2 }}
-                          className="shrink-0"
-                        >
-                          <ChevronDown className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#C99A4A]" />
-                        </motion.span>
-                      </button>
-
-                      <AnimatePresence>
-                        {isExpanded && (
-                          <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: "auto" }}
-                            exit={{ opacity: 0, height: 0 }}
-                            transition={{ duration: 0.2 }}
-                            className="px-2.5 sm:px-3.5 pb-2.5 sm:pb-3 border-t border-[#D8C6A8]/50 pt-2 space-y-1 overflow-hidden"
-                          >
-                            {cat.items.map((item: string) => (
-                              <div
-                                key={item}
-                                className="flex items-start gap-1.5 text-[11px] sm:text-xs text-[#6B5540] font-light leading-tight"
-                              >
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#C99A4A] shrink-0 mt-1" />
-                                <span className="break-words">{item}</span>
-                              </div>
-                            ))}
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
-                  );
-                })}
-              </div>
-            </motion.div>
-          )}
-
-          {/* TAB 3: Live Counters & Event Services (Pages 15–20) */}
-          {foodSectionTab === "addons" && (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2 }}
-              className="space-y-3 max-w-4xl mx-auto"
+            </div>
+            <a
+              href={DECORATION_LINKS.fullBrochurePdf}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#C99A4A] hover:bg-[#b88939] text-[#2F241C] text-xs font-bold transition-all shadow-sm active:scale-95"
             >
-              <p className="text-center text-xs text-[#6B5540] font-light pb-2">
-                Specialized live stalls, mocktail setups, barbecue, diesel generator backup, and sound equipment.
-              </p>
-
-              {ADDITIONAL_FOOD_MENU.map((sec: AdditionalMenuSection) => {
-                const isExpanded = expandedAddonCategory === sec.title;
-
-                return (
-                  <div
-                    key={sec.title}
-                    className="rounded-xl bg-[#FBF8F1] border border-[#D8C6A8] overflow-hidden transition-all shadow-2xs"
-                  >
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setExpandedAddonCategory(isExpanded ? null : sec.title)
-                      }
-                      className="w-full p-3.5 sm:px-5 flex items-center justify-between text-left cursor-pointer hover:bg-[#F7F3EA] transition-colors"
-                      aria-expanded={isExpanded}
-                    >
-                      <div>
-                        <h5 className="font-serif text-sm sm:text-base font-bold text-[#3E2F24]">
-                          {sec.title}
-                        </h5>
-                        <span className="text-[11px] text-[#C99A4A] font-medium">{sec.rateInfo}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[11px] text-[#6B5540] hidden sm:inline">
-                          {sec.items.length} items
-                        </span>
-                        <motion.span
-                          animate={{ rotate: isExpanded ? 180 : 0 }}
-                          transition={{ duration: 0.2 }}
-                        >
-                          <ChevronDown className="w-4 h-4 text-[#C99A4A]" />
-                        </motion.span>
-                      </div>
-                    </button>
-
-                    <AnimatePresence>
-                      {isExpanded && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.2 }}
-                          className="px-4 sm:px-5 pb-4 pt-2 border-t border-[#D8C6A8]/60 space-y-2 overflow-hidden"
-                        >
-                          <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
-                            {sec.items.map((it: { name: string; price?: string; note?: string }) => (
-                              <div
-                                key={it.name}
-                                className="p-1.5 sm:p-2 rounded-lg bg-[#F7F3EA] border border-[#D8C6A8]/50 flex flex-col sm:flex-row sm:items-center justify-between text-[11px] sm:text-xs gap-0.5 sm:gap-2"
-                              >
-                                <span className="text-[#3E2F24] font-medium leading-tight">{it.name}</span>
-                                {it.price && (
-                                  <span className="font-bold text-[#C99A4A] shrink-0 text-[10px] sm:text-xs">
-                                    {it.price}
-                                  </span>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                );
-              })}
-            </motion.div>
-          )}
-        </div>
-
-        {/* ------------------------------------------------------------- */}
-        {/* 4. ACCOMMODATION SCHEDULE (COMPACT SUMMARY + EXPANDABLE)      */}
-        {/* ------------------------------------------------------------- */}
-        <div id="pkg-lodging" className="space-y-5 pt-6 border-t border-[#D8C6A8] scroll-mt-24 sm:scroll-mt-28">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <span className="text-[11px] uppercase tracking-wider text-[#C99A4A] font-bold">
-              Guest Capacity & Lodging
-            </span>
-            <h3 className="font-serif text-2xl sm:text-3xl text-[#3E2F24] font-medium">
-              Accommodation Schedule
-            </h3>
-            <p className="font-sans text-xs sm:text-sm text-[#6B5540] font-light">
-              Boutique cottages, suites, and group dormitory capacity allocated across your wedding party.
-            </p>
-          </div>
-
-          <div className="max-w-4xl mx-auto rounded-2xl bg-[#FBF8F1] border border-[#D8C6A8] overflow-hidden shadow-2xs">
-            {/* 3 Metric Cards Header (2-col grid on mobile) */}
-            <div className="p-3 sm:p-5 bg-[#F1E9DA] border-b border-[#D8C6A8] grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 text-center">
-              <div className="p-2 sm:p-2.5 rounded-xl bg-[#FBF8F1] border border-[#D8C6A8] flex items-center justify-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-semibold text-[#3E2F24]">
-                <Building className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C99A4A] shrink-0" />
-                <span>20 Units / Rooms</span>
-              </div>
-              <div className="p-2 sm:p-2.5 rounded-xl bg-[#FBF8F1] border border-[#D8C6A8] flex items-center justify-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-semibold text-[#3E2F24]">
-                <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C99A4A] shrink-0" />
-                <span>120 Guests Capacity</span>
-              </div>
-              <div className="col-span-2 sm:col-span-1 p-2 sm:p-2.5 rounded-xl bg-[#FBF8F1] border border-[#D8C6A8] flex items-center justify-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-semibold text-[#3E2F24]">
-                <Bed className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C99A4A] shrink-0" />
-                <span>26 Extra Mattresses Allocated</span>
-              </div>
-            </div>
-
-            {/* Expandable Schedule Toggle */}
-            <div className="p-4 text-center">
-              <button
-                type="button"
-                onClick={() => setShowAccommodationDetails(!showAccommodationDetails)}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-[#C99A4A] bg-[#F7F3EA] hover:bg-[#F1E9DA] text-xs font-semibold text-[#3E2F24] transition-all cursor-pointer shadow-2xs"
-                aria-expanded={showAccommodationDetails}
-              >
-                <span>
-                  {showAccommodationDetails
-                    ? "Hide Room-by-Room Schedule"
-                    : "View Room-by-Room Schedule (Units 1 to 20)"}
-                </span>
-                <motion.span
-                  animate={{ rotate: showAccommodationDetails ? 180 : 0 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <ChevronDown className="w-3.5 h-3.5 text-[#C99A4A]" />
-                </motion.span>
-              </button>
-            </div>
-
-            {/* Expandable Table */}
-            <AnimatePresence>
-              {showAccommodationDetails && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="overflow-x-auto max-h-[380px] overflow-y-auto border-t border-[#D8C6A8]"
-                >
-                  <table className="w-full text-left text-xs">
-                    <thead className="sticky top-0 bg-[#F7F3EA] border-b border-[#D8C6A8] text-[#3E2F24] font-bold">
-                      <tr>
-                        <th className="p-2.5 pl-4">Room No.</th>
-                        <th className="p-2.5">Room Type</th>
-                        <th className="p-2.5">Extra Mattress</th>
-                        <th className="p-2.5 pr-4 text-right">Total Occupancy</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#D8C6A8]/50 text-[#6B5540]">
-                      {ACCOMMODATION_SCHEDULE.map((row) => (
-                        <tr key={row.roomNo} className="hover:bg-[#F7F3EA]/60 transition-colors">
-                          <td className="p-2.5 pl-4 font-semibold text-[#3E2F24]">
-                            Unit {row.roomNo}
-                          </td>
-                          <td className="p-2.5">{row.roomType}</td>
-                          <td className="p-2.5">{row.extraMattress}</td>
-                          <td className="p-2.5 pr-4 text-right font-bold text-[#C99A4A]">
-                            {row.occupancy} Guests
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </motion.div>
-              )}
-            </AnimatePresence>
+              <FileText className="w-4 h-4" />
+              <span>View Wedding Brochure (PDF)</span>
+            </a>
           </div>
         </div>
 
         {/* ------------------------------------------------------------- */}
-        {/* 5. TERMS & CONDITIONS (COMPACT HIGHLIGHTS + EXPANDABLE)       */}
+        {/* 4. TERMS & CONDITIONS (COMPACT HIGHLIGHTS + EXPANDABLE)       */}
         {/* ------------------------------------------------------------- */}
         <div id="pkg-terms" className="space-y-5 pt-6 border-t border-[#D8C6A8] scroll-mt-24 sm:scroll-mt-28">
           <div className="text-center max-w-2xl mx-auto space-y-2">
