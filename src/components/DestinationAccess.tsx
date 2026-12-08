@@ -15,6 +15,7 @@ import {
   RESORT_INFO,
   ROOMS_DATA,
   BOOKING_POLICIES,
+  BOOKING_STAY_GROUPS,
 } from "@/data/resort-data";
 
 export default function DestinationAccess() {
@@ -23,7 +24,7 @@ export default function DestinationAccess() {
     phone: "",
     checkIn: "",
     checkOut: "",
-    stayType: "One Night (12:00 PM – 10:00 AM)",
+    stayType: BOOKING_STAY_GROUPS[0].options[0],
     guests: "2 Guests",
     roomType: "Sunset Suite",
     bathtubAddon: false,
@@ -222,12 +223,19 @@ Sent via Nirva Resort Official Website.`;
                       onChange={(e) => setFormData({ ...formData, stayType: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#D8C6A8] bg-[#F7F3EA] text-[#3E2F24] text-xs font-sans focus:outline-none focus:border-[#C99A4A]"
                     >
-                      <option>One Night (12:00 PM – 10:00 AM)</option>
-                      <option>Evening Stay (06:00 PM – 04:00 PM)</option>
-                      <option>Day Outing (09:00 AM – 07:00 PM)</option>
-                      <option>Stay + Food Package (Day Outing ₹1,900/p)</option>
-                      <option>Stay + Food Package (One Night ₹2,800/p)</option>
+                      {BOOKING_STAY_GROUPS.map((group) => (
+                        <optgroup key={group.label} label={group.label}>
+                          {group.options.map((opt) => (
+                            <option key={opt} value={opt}>
+                              {opt}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
                     </select>
+                    <span className="text-[10px] text-[#6B5540] font-light block leading-tight pt-0.5">
+                      Choose room stay (without food) or couple / group food packages.
+                    </span>
                   </div>
 
                   <div className="space-y-1">

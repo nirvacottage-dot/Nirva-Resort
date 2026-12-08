@@ -385,6 +385,32 @@ export const FLOATING_BREAKFAST = {
   note: "Advance booking required.",
 };
 
+export const BOOKING_STAY_GROUPS = [
+  {
+    label: "Stay Only — Without Food (Couple & Room Bookings)",
+    options: [
+      "One Night (12:00 PM – 10:00 AM • Without Food)",
+      "Evening Stay (06:00 PM – 04:00 PM • Without Food)",
+      "Day Outing (09:00 AM – 07:00 PM • Without Food)",
+    ],
+  },
+  {
+    label: "Couple / Single Cottage — With Food Package",
+    options: [
+      "Couple / Single Cottage + Food (Day ₹4,500 • Kids ₹1,300)",
+      "Couple / Single Cottage + Food (One Night ₹6,500 • Kids ₹1,700)",
+    ],
+  },
+  {
+    label: "Group & Per-Person — Stay With Food Packages",
+    options: [
+      "Stay + Food Package (Day Outing ₹1,900/p)",
+      "Stay + Food Package (One Night ₹2,800/p • Min. 3 Guests)",
+      "Floating Breakfast Add-on (₹1,199 — Advance Booking)",
+    ],
+  },
+];
+
 export const BUFFET_TIMINGS: BuffetMeal[] = [
   {
     id: "breakfast",

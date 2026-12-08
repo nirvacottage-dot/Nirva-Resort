@@ -14,7 +14,7 @@ import {
   ChevronDown,
   Bath,
 } from "lucide-react";
-import { RESORT_INFO, ROOMS_DATA, CHECKIN_TIMINGS, BOOKING_POLICIES } from "@/data/resort-data";
+import { RESORT_INFO, ROOMS_DATA, CHECKIN_TIMINGS, BOOKING_POLICIES, BOOKING_STAY_GROUPS } from "@/data/resort-data";
 
 export default function BookingContact() {
   const [formData, setFormData] = useState({
@@ -22,7 +22,7 @@ export default function BookingContact() {
     phone: "",
     checkIn: "",
     checkOut: "",
-    stayType: "One Night (12:00 PM – 10:00 AM)",
+    stayType: BOOKING_STAY_GROUPS[0].options[0],
     guests: "2 Guests",
     roomType: "Sunset Suite",
     bathtubAddon: false,
@@ -287,15 +287,22 @@ Sent via Nirva Resort Official Website.`;
                     <select
                       value={formData.stayType}
                       onChange={(e) => setFormData({ ...formData, stayType: e.target.value })}
-                      className="w-full bg-[#FBF8F1] border-0 border-b border-[#D8C6A8] focus:border-[#C99A4A] focus:ring-0 text-[#3E2F24] font-sans px-0 py-2 text-sm transition-colors cursor-pointer [&>option]:bg-[#FBF8F1] [&>option]:text-[#3E2F24] font-medium"
+                      className="w-full bg-[#FBF8F1] border-0 border-b border-[#D8C6A8] focus:border-[#C99A4A] focus:ring-0 text-[#3E2F24] font-sans px-0 py-2 text-sm transition-colors cursor-pointer [&_option]:bg-[#FBF8F1] [&_option]:text-[#3E2F24] font-medium"
                     >
-                      <option>One Night (12:00 PM – 10:00 AM)</option>
-                      <option>Evening Stay (6:00 PM – 4:00 PM)</option>
-                      <option>Day Outing (9:00 AM – 7:00 PM)</option>
-                      <option>Stay With Food Package (One Night - ₹2,800/person)</option>
-                      <option>Stay With Food Package (One Day - ₹1,900/person)</option>
-                      <option>Wedding & Event Celebration</option>
+                      {BOOKING_STAY_GROUPS.map((group) => (
+                        <optgroup key={group.label} label={group.label}>
+                          {group.options.map((opt) => (
+                            <option key={opt} value={opt}>
+                              {opt}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                      <option>Wedding &amp; Event Celebration</option>
                     </select>
+                    <span className="text-[10px] text-[#6B5540] font-light block leading-tight pt-1">
+                      Choose room stay (without food) or couple / group food packages.
+                    </span>
                   </div>
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#3E2F24] mb-2">
@@ -304,7 +311,7 @@ Sent via Nirva Resort Official Website.`;
                     <select
                       value={formData.guests}
                       onChange={(e) => setFormData({ ...formData, guests: e.target.value })}
-                      className="w-full bg-[#FBF8F1] border-0 border-b border-[#D8C6A8] focus:border-[#C99A4A] focus:ring-0 text-[#3E2F24] font-sans px-0 py-2 text-sm transition-colors cursor-pointer [&>option]:bg-[#FBF8F1] [&>option]:text-[#3E2F24] font-medium"
+                      className="w-full bg-[#FBF8F1] border-0 border-b border-[#D8C6A8] focus:border-[#C99A4A] focus:ring-0 text-[#3E2F24] font-sans px-0 py-2 text-sm transition-colors cursor-pointer [&_option]:bg-[#FBF8F1] [&_option]:text-[#3E2F24] font-medium"
                     >
                       <option>1-2 Guests</option>
                       <option>3-5 Guests</option>
