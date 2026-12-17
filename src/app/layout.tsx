@@ -24,9 +24,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://nirvaresort.com"),
+  metadataBase: new URL("https://nirvaresort.in"),
   alternates: {
-    canonical: "https://nirvaresort.com",
+    canonical: "https://nirvaresort.in/",
   },
   title: `${RESORT_INFO.name} | Luxury Boutique Sanctuary in Badlapur`,
   description: `${RESORT_INFO.tagline} — Nestled near Kondeshwar Road, Badlapur East. Featuring a magnificent infinity pool overlooking lush valley vistas, Bliss Cafe multi-cuisine dining, luxury sunset suites with bathtubs, private villas, and wedding venues.`,
@@ -44,16 +44,16 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: RESORT_INFO.name }],
   openGraph: {
-    title: `${RESORT_INFO.name} | Luxury Boutique Sanctuary`,
-    description: RESORT_INFO.subtagline,
-    url: "https://nirvaresort.com",
+    title: RESORT_INFO.name,
+    description: "Escape to Infinite Serenity at Nirva Resort.",
+    url: "https://nirvaresort.in/",
     siteName: RESORT_INFO.name,
     images: [
       {
-        url: "https://lh3.googleusercontent.com/aida-public/AB6AXuBTxvJb4m7duXvd_HsPV_nKEjpBMlc3FrFizI5LqzxbZH8p5MHB2GTmVhVCjNJIVAgzWM20E9LOpX0zbjQBjvI5Y0CsKsVOMy18oIjDvrrG9XxrHuOJb81cePcYILYjdOqwcZ-VB53_0tTHzFHd40bGfs8wJvXTigxbPjJ4IpX68IMyAzCCjgmuoyiF45oX2tJ-6ElxF4LkKp1FLfX1Luib1Ih7nueOFjeeAEdEh11fWkqv5a7oi5tdLg",
-        width: 1200,
-        height: 630,
-        alt: `${RESORT_INFO.name} Infinity Pool Aerial View`,
+        url: "https://nirvaresort.in/images/nirva-hero.jpg",
+        width: 1024,
+        height: 576,
+        alt: `${RESORT_INFO.name} — Kondeshwar Road, Badlapur East`,
       },
     ],
     locale: "en_IN",
@@ -62,10 +62,8 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: `${RESORT_INFO.name} | Luxury Boutique Sanctuary in Badlapur`,
-    description: RESORT_INFO.subtagline,
-    images: [
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuBTxvJb4m7duXvd_HsPV_nKEjpBMlc3FrFizI5LqzxbZH8p5MHB2GTmVhVCjNJIVAgzWM20E9LOpX0zbjQBjvI5Y0CsKsVOMy18oIjDvrrG9XxrHuOJb81cePcYILYjdOqwcZ-VB53_0tTHzFHd40bGfs8wJvXTigxbPjJ4IpX68IMyAzCCjgmuoyiF45oX2tJ-6ElxF4LkKp1FLfX1Luib1Ih7nueOFjeeAEdEh11fWkqv5a7oi5tdLg",
-    ],
+    description: "Escape to Infinite Serenity at Nirva Resort.",
+    images: ["https://nirvaresort.in/images/nirva-hero.jpg"],
   },
 };
 
@@ -75,7 +73,7 @@ const resortJsonLd = {
   name: RESORT_INFO.name,
   alternateName: RESORT_INFO.shortName,
   description: `${RESORT_INFO.tagline} — ${RESORT_INFO.subtagline}`,
-  url: "https://nirvaresort.com",
+  url: "https://nirvaresort.in/",
   telephone: RESORT_INFO.phonePrimary,
   email: RESORT_INFO.email,
   address: {
